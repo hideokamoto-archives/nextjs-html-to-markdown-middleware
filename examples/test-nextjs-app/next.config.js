@@ -1,8 +1,8 @@
-const path = require('path');
+const path = require('node:path');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  webpack: (config, { isServer }) => {
+  webpack: (config) => {
     // Resolve the symlinked package
     config.resolve.symlinks = true;
     config.resolve.alias = {

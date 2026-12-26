@@ -13,7 +13,9 @@ export default function About() {
       </section>
       <section>
         <h2>Links</h2>
-        <p>Visit <a href="https://github.com">GitHub</a> for more information.</p>
+        <p>
+          Visit <a href="https://github.com">GitHub</a> for more information.
+        </p>
       </section>
     </main>
   );

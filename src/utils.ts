@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import type { RequestValidationResult, ExcludeOptions } from './types';
+import type { ExcludeOptions, RequestValidationResult } from './types';
 
 /**
  * 安全に転送できるヘッダーのリスト
@@ -29,10 +29,7 @@ const SAFE_HEADERS = new Set([
  * }
  * ```
  */
-export function validateInternalRequest(
-  url: URL,
-  request: NextRequest,
-): RequestValidationResult {
+export function validateInternalRequest(url: URL, request: NextRequest): RequestValidationResult {
   // 相対パスの場合は常に有効
   if (!url.hostname) {
     return { isValid: true };
@@ -93,10 +90,7 @@ export function validateInternalRequest(
  * const headers = extractSafeHeaders(request, ['user-agent', 'accept-language']);
  * ```
  */
-export function extractSafeHeaders(
-  request: NextRequest,
-  forwardHeaders?: string[],
-): Headers {
+export function extractSafeHeaders(request: NextRequest, forwardHeaders?: string[]): Headers {
   const headers = new Headers();
 
   if (forwardHeaders) {
@@ -147,10 +141,7 @@ export function extractSafeHeaders(
  * 文字列パターンは pathname.includes() を使用して部分一致を行います。
  * セグメント単位やプレフィックスマッチングには RegExp パターンの使用を推奨します。
  */
-export function shouldExcludePath(
-  pathname: string,
-  options?: ExcludeOptions,
-): boolean {
+export function shouldExcludePath(pathname: string, options?: ExcludeOptions): boolean {
   if (!options) {
     return false;
   }
@@ -207,10 +198,7 @@ export function getOriginalPath(pathname: string): string {
  * // http://localhost:3000/about
  * ```
  */
-export function buildAbsoluteUrl(
-  pathname: string,
-  request: NextRequest,
-): URL {
+export function buildAbsoluteUrl(pathname: string, request: NextRequest): URL {
   // x-forwarded-proto ヘッダーを検証（ホワイトリスト方式）
   const forwardedProto = request.headers.get('x-forwarded-proto');
   let protocol = 'https';
@@ -280,4 +268,3 @@ export function addBaseTag(html: string, baseUrl: string): string {
   // どれもない場合は先頭に追加
   return `${baseTag}${html}`;
 }
-

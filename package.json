@@ -17,11 +17,7 @@
       }
     }
   },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
+  "files": ["dist", "README.md", "LICENSE"],
   "scripts": {
     "build": "npm run build:cjs && npm run build:esm",
     "build:esm": "tsc",
@@ -37,14 +33,7 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
   },
-  "keywords": [
-    "nextjs",
-    "middleware",
-    "markdown",
-    "html",
-    "turndown",
-    "converter"
-  ],
+  "keywords": ["nextjs", "middleware", "markdown", "html", "turndown", "converter"],
   "author": "hideokamoto",
   "license": "MIT",
   "repository": {

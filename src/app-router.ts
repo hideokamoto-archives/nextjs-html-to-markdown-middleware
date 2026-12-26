@@ -66,11 +66,11 @@ export function createMarkdownHandler(options: MarkdownRouteHandlerOptions = {})
 
   return async function handler(
     request: NextRequest,
-    { params }: { params: { path: string[] } | Promise<{ path: string[] }> },
+    { params }: { params: { path: string[] } | Promise<{ path: string[] }> }
   ): Promise<Response> {
     // Next.js 15+ ではparamsがPromiseになる可能性がある
     const resolvedParams = params instanceof Promise ? await params : params;
-    const path = '/' + resolvedParams.path.join('/');
+    const path = `/${resolvedParams.path.join('/')}`;
     const host = request.headers.get('host') ?? 'localhost:3000';
     const protocol = request.headers.get('x-forwarded-proto') ?? 'https';
     const baseUrl = `${protocol}://${host}`;

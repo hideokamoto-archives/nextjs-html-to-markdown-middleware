@@ -1,13 +1,13 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
+import { convertHtmlToMarkdown } from './converter';
 import type { MarkdownMiddlewareOptions } from './types';
 import {
-  validateInternalRequest,
-  extractSafeHeaders,
-  shouldExcludePath,
-  getOriginalPath,
   buildAbsoluteUrl,
+  extractSafeHeaders,
+  getOriginalPath,
+  shouldExcludePath,
+  validateInternalRequest,
 } from './utils';
-import { convertHtmlToMarkdown } from './converter';
 
 /** デフォルトの最大リクエストサイズ（10MB） */
 const DEFAULT_MAX_REQUEST_SIZE = 10 * 1024 * 1024;
@@ -24,7 +24,7 @@ const DEFAULT_FETCH_TIMEOUT = 30000;
  */
 export async function handleMarkdownRequest(
   request: NextRequest,
-  options?: MarkdownMiddlewareOptions,
+  options?: MarkdownMiddlewareOptions
 ): Promise<Response | null> {
   const { pathname } = request.nextUrl;
 
@@ -46,20 +46,14 @@ export async function handleMarkdownRequest(
     // 内部リクエストの検証（SSRF対策）
     const validation = validateInternalRequest(originalUrl, request);
     if (!validation.isValid) {
-      return new NextResponse(
-        JSON.stringify({ error: validation.error }),
-        {
-          status: 403,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      );
+      return new NextResponse(JSON.stringify({ error: validation.error }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
     // 安全なヘッダーを抽出
-    const headers = extractSafeHeaders(
-      request,
-      options?.headers?.forward,
-    );
+    const headers = extractSafeHeaders(request, options?.headers?.forward);
 
     // fetchタイムアウトの設定
     const fetchTimeout = options?.fetchTimeout || DEFAULT_FETCH_TIMEOUT;
@@ -83,31 +77,28 @@ export async function handleMarkdownRequest(
 
       // その他のエラーステータス
       if (!response.ok) {
-        return new NextResponse(
-          `Failed to fetch: ${response.statusText}`,
-          { status: response.status },
-        );
+        return new NextResponse(`Failed to fetch: ${response.statusText}`, {
+          status: response.status,
+        });
       }
 
       // Content-Typeがtext/htmlまたはapplication/xhtml+xmlであることを確認
       const contentType = response.headers.get('content-type');
       if (
         !contentType ||
-        (!contentType.includes('text/html') &&
-          !contentType.includes('application/xhtml+xml'))
+        (!contentType.includes('text/html') && !contentType.includes('application/xhtml+xml'))
       ) {
-        return new NextResponse(
-          'Content-Type must be text/html or application/xhtml+xml',
-          { status: 415 },
-        );
+        return new NextResponse('Content-Type must be text/html or application/xhtml+xml', {
+          status: 415,
+        });
       }
 
       // レスポンスサイズのチェック
       const contentLength = response.headers.get('content-length');
       const maxSize = options?.maxRequestSize || DEFAULT_MAX_REQUEST_SIZE;
       if (contentLength) {
-        const size = parseInt(contentLength, 10);
-        if (!isNaN(size) && size > maxSize) {
+        const size = Number.parseInt(contentLength, 10);
+        if (!Number.isNaN(size) && size > maxSize) {
           return new NextResponse('Request Entity Too Large', { status: 413 });
         }
       }
@@ -121,11 +112,7 @@ export async function handleMarkdownRequest(
       }
 
       // HTMLをMarkdownに変換
-      const markdown = convertHtmlToMarkdown(
-        html,
-        originalUrl.toString(),
-        options?.turndown,
-      );
+      const markdown = convertHtmlToMarkdown(html, originalUrl.toString(), options?.turndown);
 
       // レスポンスヘッダーを設定
       const responseHeaders = new Headers();
@@ -134,10 +121,7 @@ export async function handleMarkdownRequest(
       // キャッシュヘッダーの設定
       if (options?.cache?.enabled) {
         const maxAge = options.cache.maxAge || 3600;
-        responseHeaders.set(
-          'Cache-Control',
-          `public, max-age=${maxAge}, s-maxage=${maxAge}`,
-        );
+        responseHeaders.set('Cache-Control', `public, max-age=${maxAge}, s-maxage=${maxAge}`);
       } else {
         responseHeaders.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       }
@@ -171,13 +155,10 @@ export async function handleMarkdownRequest(
 
     // デフォルトのエラーハンドリング
     if (error instanceof Error) {
-      return new NextResponse(
-        JSON.stringify({ error: error.message }),
-        {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      );
+      return new NextResponse(JSON.stringify({ error: error.message }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
     return new NextResponse('Internal Server Error', { status: 500 });
@@ -199,12 +180,9 @@ export async function handleMarkdownRequest(
  * }
  * ```
  */
-export function createMarkdownMiddleware(
-  options?: MarkdownMiddlewareOptions,
-) {
+export function createMarkdownMiddleware(options?: MarkdownMiddlewareOptions) {
   return async (request: NextRequest): Promise<Response | NextResponse> => {
     const result = await handleMarkdownRequest(request, options);
     return result || NextResponse.next();
   };
 }
-

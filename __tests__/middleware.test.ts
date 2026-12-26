@@ -1,9 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  handleMarkdownRequest,
-  createMarkdownMiddleware,
-} from '../src/middleware';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMarkdownMiddleware, handleMarkdownRequest } from '../src/middleware';
 
 // fetchをモック
 global.fetch = vi.fn();
@@ -32,12 +29,9 @@ describe('middleware', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       const result = await handleMarkdownRequest(request);
 
       expect(result).not.toBeNull();
@@ -55,12 +49,9 @@ describe('middleware', () => {
         statusText: 'Not Found',
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       const result = await handleMarkdownRequest(request);
 
       expect(result).not.toBeNull();
@@ -69,12 +60,9 @@ describe('middleware', () => {
 
     it('内部URLへのリクエストでfetchが呼ばれる', async () => {
       // 内部URL（localhost）へのリクエストはSSRFチェックをパスしてfetchが呼ばれる
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       (global.fetch as unknown) = vi.fn().mockResolvedValue({
         ok: false,
         status: 404,
@@ -100,12 +88,9 @@ describe('middleware', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       const result = await handleMarkdownRequest(request, {
         maxRequestSize: 10 * 1024 * 1024, // 10MB
       });
@@ -126,12 +111,9 @@ describe('middleware', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       const result = await handleMarkdownRequest(request, {
         cache: { enabled: true, maxAge: 7200 },
       });
@@ -152,12 +134,9 @@ describe('middleware', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       const result = await handleMarkdownRequest(request, {
         headers: { custom: { 'X-Custom': 'value' } },
       });
@@ -167,20 +146,15 @@ describe('middleware', () => {
     });
 
     it('カスタムエラーハンドラーを使用する', async () => {
-      (global.fetch as unknown) = vi.fn().mockRejectedValue(
-        new Error('Network error'),
-      );
+      (global.fetch as unknown) = vi.fn().mockRejectedValue(new Error('Network error'));
 
-      const customErrorHandler = vi.fn().mockReturnValue(
-        new NextResponse('Custom Error', { status: 500 }),
-      );
+      const customErrorHandler = vi
+        .fn()
+        .mockReturnValue(new NextResponse('Custom Error', { status: 500 }));
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       const result = await handleMarkdownRequest(request, {
         onError: customErrorHandler,
       });
@@ -191,12 +165,9 @@ describe('middleware', () => {
     });
 
     it('除外パスをスキップする', async () => {
-      const request = new NextRequest(
-        new URL('http://localhost:3000/api/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/api/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
       const result = await handleMarkdownRequest(request, {
         exclude: { excludeApiRoutes: true },
       });
@@ -219,4 +190,3 @@ describe('middleware', () => {
     });
   });
 });
-

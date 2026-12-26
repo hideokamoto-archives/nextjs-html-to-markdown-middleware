@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { convertHtmlToMarkdown, resetTurndownService } from '../src/converter';
 
 describe('converter', () => {
@@ -41,4 +41,3 @@ describe('converter', () => {
     expect(markdown).toContain('const x = 1;');
   });
 });
-

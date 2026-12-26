@@ -42,15 +42,12 @@ export function middlewareWithOptions(request: NextRequest) {
     // リクエストサイズ制限
     maxRequestSize: 10 * 1024 * 1024, // 10MB
     // エラーハンドリング
-    onError: (error, request) => {
+    onError: (error, _request) => {
       console.error('Markdown conversion error:', error);
-      return new Response(
-        JSON.stringify({ error: 'Conversion failed' }),
-        {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      );
+      return new Response(JSON.stringify({ error: 'Conversion failed' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
     },
   });
   return markdownMiddleware(request);
@@ -85,4 +82,3 @@ export const config = {
     '/:path*.md',
   ],
 };
-

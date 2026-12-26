@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleMarkdownRequest } from '../src/middleware';
 import { validateInternalRequest } from '../src/utils';
 
@@ -30,12 +30,9 @@ describe('Security Tests', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
 
       const result = await handleMarkdownRequest(request);
       expect(result).not.toBeNull();
@@ -87,16 +84,13 @@ describe('Security Tests', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: {
-            host: 'localhost:3000',
-            'x-custom-header': 'malicious-value',
-            'user-agent': 'test-agent',
-          },
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: {
+          host: 'localhost:3000',
+          'x-custom-header': 'malicious-value',
+          'user-agent': 'test-agent',
         },
-      );
+      });
 
       await handleMarkdownRequest(request);
 
@@ -123,16 +117,13 @@ describe('Security Tests', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: {
-            host: 'localhost:3000',
-            'x-malicious-header': 'malicious',
-            'user-agent': 'test-agent',
-          },
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: {
+          host: 'localhost:3000',
+          'x-malicious-header': 'malicious',
+          'user-agent': 'test-agent',
         },
-      );
+      });
 
       await handleMarkdownRequest(request, {
         headers: {
@@ -163,12 +154,9 @@ describe('Security Tests', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
 
       const result = await handleMarkdownRequest(request, {
         maxRequestSize: 10 * 1024 * 1024, // 10MB
@@ -187,12 +175,9 @@ describe('Security Tests', () => {
         headers: new Headers({ 'content-type': 'text/html' }), // Content-Lengthヘッダーなし
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
 
       const result = await handleMarkdownRequest(request, {
         maxRequestSize: 10 * 1024 * 1024, // 10MB
@@ -205,16 +190,13 @@ describe('Security Tests', () => {
 
   describe('エラーハンドリング', () => {
     it('エラーメッセージに機密情報が含まれない', async () => {
-      (global.fetch as unknown) = vi.fn().mockRejectedValue(
-        new Error('Internal server error with sensitive data'),
-      );
+      (global.fetch as unknown) = vi
+        .fn()
+        .mockRejectedValue(new Error('Internal server error with sensitive data'));
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
 
       const result = await handleMarkdownRequest(request);
 
@@ -227,4 +209,3 @@ describe('Security Tests', () => {
     });
   });
 });
-

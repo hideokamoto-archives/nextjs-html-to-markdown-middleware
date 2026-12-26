@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { handleMarkdownRequest } from '../src/middleware';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { convertHtmlToMarkdown } from '../src/converter';
+import { handleMarkdownRequest } from '../src/middleware';
 
 /**
  * パフォーマンステスト
@@ -14,7 +14,7 @@ describe('Performance Tests', () => {
   });
 
   it('小さいHTML（1KB）の変換が100ms以内で完了する', async () => {
-    const html = '<html><body><h1>Test</h1><p>'.repeat(50) + '</p></body></html>';
+    const html = `${'<html><body><h1>Test</h1><p>'.repeat(50)}</p></body></html>`;
     (global.fetch as unknown) = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -22,12 +22,9 @@ describe('Performance Tests', () => {
       headers: new Headers({ 'content-length': String(html.length) }),
     });
 
-    const request = new NextRequest(
-      new URL('http://localhost:3000/test.md'),
-      {
-        headers: { host: 'localhost:3000' },
-      },
-    );
+    const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+      headers: { host: 'localhost:3000' },
+    });
 
     const startTime = performance.now();
     const result = await handleMarkdownRequest(request);
@@ -39,7 +36,7 @@ describe('Performance Tests', () => {
   });
 
   it('中サイズのHTML（100KB）の変換が1秒以内で完了する', async () => {
-    const html = '<html><body><h1>Test</h1><p>Content</p>'.repeat(2000) + '</body></html>';
+    const html = `${'<html><body><h1>Test</h1><p>Content</p>'.repeat(2000)}</body></html>`;
     (global.fetch as unknown) = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -47,12 +44,9 @@ describe('Performance Tests', () => {
       headers: new Headers({ 'content-length': String(html.length) }),
     });
 
-    const request = new NextRequest(
-      new URL('http://localhost:3000/test.md'),
-      {
-        headers: { host: 'localhost:3000' },
-      },
-    );
+    const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+      headers: { host: 'localhost:3000' },
+    });
 
     const startTime = performance.now();
     const result = await handleMarkdownRequest(request);
@@ -91,12 +85,9 @@ describe('Performance Tests', () => {
   });
 
   it('除外パスのチェックが高速に動作する', async () => {
-    const request = new NextRequest(
-      new URL('http://localhost:3000/api/test.md'),
-      {
-        headers: { host: 'localhost:3000' },
-      },
-    );
+    const request = new NextRequest(new URL('http://localhost:3000/api/test.md'), {
+      headers: { host: 'localhost:3000' },
+    });
 
     const startTime = performance.now();
     const result = await handleMarkdownRequest(request, {
@@ -126,4 +117,3 @@ describe('Performance Tests', () => {
     expect(duration2).toBeLessThanOrEqual(duration1 * 1.5);
   });
 });
-

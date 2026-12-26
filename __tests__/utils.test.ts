@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  validateInternalRequest,
-  extractSafeHeaders,
-  shouldExcludePath,
-  getOriginalPath,
-  buildAbsoluteUrl,
   addBaseTag,
+  buildAbsoluteUrl,
+  extractSafeHeaders,
+  getOriginalPath,
+  shouldExcludePath,
+  validateInternalRequest,
 } from '../src/utils';
 
 describe('utils', () => {
@@ -151,4 +151,3 @@ describe('utils', () => {
     });
   });
 });
-

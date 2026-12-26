@@ -1,9 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import {
-  handleMarkdownRequest,
-  createMarkdownMiddleware,
-} from '../src/middleware';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMarkdownMiddleware, handleMarkdownRequest } from '../src/middleware';
 import type { MarkdownMiddlewareOptions } from '../src/types';
 
 // fetchをモック
@@ -31,12 +28,9 @@ describe('README Verification Tests', () => {
         }),
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
 
       const result = await handleMarkdownRequest(request);
 
@@ -63,12 +57,9 @@ describe('README Verification Tests', () => {
         });
       });
 
-      const request = new NextRequest(
-        new URL('http://localhost:3000/test.md'),
-        {
-          headers: { host: 'localhost:3000' },
-        },
-      );
+      const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+        headers: { host: 'localhost:3000' },
+      });
 
       const result = await handleMarkdownRequest(request, {
         fetchTimeout: 50, // 50msでタイムアウト
@@ -90,9 +81,8 @@ describe('README Verification Tests', () => {
       const options: MarkdownMiddlewareOptions = {
         fetchTimeout: 30000,
       };
-      
+
       expect(options.fetchTimeout).toBe(30000);
     });
   });
 });
-

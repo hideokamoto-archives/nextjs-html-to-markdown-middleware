@@ -40,8 +40,7 @@ function createTurndownConfig(options?: TurndownOptions): {
   [key: string]: unknown;
 } {
   // 既知の3つのフィールドと残りのオプションを分離
-  const { headingStyle, codeBlockStyle, bulletListMarker, ...restOptions } =
-    options || {};
+  const { headingStyle, codeBlockStyle, bulletListMarker, ...restOptions } = options || {};
 
   // デフォルト値をnullish coalescingで適用（undefinedの場合はデフォルト値を使用）
   return {
@@ -64,7 +63,7 @@ function createTurndownConfig(options?: TurndownOptions): {
 export function convertHtmlToMarkdown(
   html: string,
   baseUrl: string,
-  options?: TurndownOptions,
+  options?: TurndownOptions
 ): string {
   // <base>タグを追加して相対URLを解決
   const htmlWithBase = addBaseTag(html, baseUrl);

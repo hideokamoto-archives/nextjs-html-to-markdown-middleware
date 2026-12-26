@@ -73,4 +73,3 @@ export interface RequestValidationResult {
   /** エラーメッセージ（無効な場合） */
   error?: string;
 }
-

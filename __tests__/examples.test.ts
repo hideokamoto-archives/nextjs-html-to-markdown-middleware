@@ -3,12 +3,9 @@
  * examplesファイルで使用されているAPIが正しく動作することを確認します
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  createMarkdownMiddleware,
-  handleMarkdownRequest,
-} from '../src/middleware';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMarkdownMiddleware, handleMarkdownRequest } from '../src/middleware';
 
 /**
  * fetchの成功レスポンスをモックするヘルパー関数
@@ -19,7 +16,7 @@ function mockFetchSuccess(
     status?: number;
     contentType?: string;
     contentLength?: number;
-  },
+  }
 ): void {
   const status = options?.status ?? 200;
   const contentType = options?.contentType ?? 'text/html';
@@ -34,8 +31,8 @@ function mockFetchSuccess(
           'content-type': contentType,
           'content-length': String(contentLength),
         },
-      }),
-    ),
+      })
+    )
   );
 }
 
@@ -49,10 +46,7 @@ function mockFetchError(error: Error): void {
 /**
  * テスト用のNextRequestを作成するヘルパー関数
  */
-function createTestRequest(
-  path: string,
-  headers?: Record<string, string>,
-): NextRequest {
+function createTestRequest(path: string, headers?: Record<string, string>): NextRequest {
   const defaultHeaders = { host: 'localhost:3000', ...headers };
   return new NextRequest(new URL(`http://localhost:3000${path}`), {
     headers: defaultHeaders,
@@ -199,20 +193,15 @@ describe('examples/basic-usage.ts の動作検証', () => {
 
     it('onErrorオプションが正しく動作する', async () => {
       // console.errorの出力を抑制
-      const consoleErrorSpy = vi
-        .spyOn(console, 'error')
-        .mockImplementation(() => {});
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       mockFetchError(new Error('Network error'));
 
       const customErrorHandler = vi.fn().mockReturnValue(
-        new Response(
-          JSON.stringify({ error: 'Conversion failed' }),
-          {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        ),
+        new Response(JSON.stringify({ error: 'Conversion failed' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        })
       );
 
       const middleware = createMarkdownMiddleware({
@@ -271,9 +260,7 @@ describe('examples/basic-usage.ts の動作検証', () => {
   describe('examplesファイルの全オプションを組み合わせた使用例', () => {
     it('すべてのオプションを組み合わせて使用できる', async () => {
       // console.errorの出力を抑制
-      const consoleErrorSpy = vi
-        .spyOn(console, 'error')
-        .mockImplementation(() => {});
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const html = '<html><body><h1>Test</h1></body></html>';
       mockFetchSuccess(html);
@@ -300,15 +287,12 @@ describe('examples/basic-usage.ts の動作検証', () => {
           bulletListMarker: '-',
         },
         maxRequestSize: 10 * 1024 * 1024,
-        onError: (error, request) => {
+        onError: (error, _request) => {
           console.error('Markdown conversion error:', error);
-          return new Response(
-            JSON.stringify({ error: 'Conversion failed' }),
-            {
-              status: 500,
-              headers: { 'Content-Type': 'application/json' },
-            },
-          );
+          return new Response(JSON.stringify({ error: 'Conversion failed' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          });
         },
       });
 
@@ -333,4 +317,3 @@ describe('examples/basic-usage.ts の動作検証', () => {
     });
   });
 });
-

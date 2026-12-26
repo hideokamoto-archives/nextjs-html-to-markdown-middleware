@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { createMarkdownRewrite } from 'next-markdown-middleware';
+import { type NextRequest, NextResponse } from 'next/server';
 
 // ライブラリのcreateMarkdownRewriteを使用して.mdリクエストをリダイレクト
 const rewrite = createMarkdownRewrite('/api/markdown');

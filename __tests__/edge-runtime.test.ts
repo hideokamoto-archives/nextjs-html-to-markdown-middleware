@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleMarkdownRequest } from '../src/middleware';
 
 /**
@@ -33,12 +33,9 @@ describe('Edge Runtime Compatibility', () => {
       }),
     });
 
-    const request = new NextRequest(
-      new URL('http://localhost:3000/test.md'),
-      {
-        headers: { host: 'localhost:3000' },
-      },
-    );
+    const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+      headers: { host: 'localhost:3000' },
+    });
 
     // Edge Runtimeで動作することを確認
     const result = await handleMarkdownRequest(request);
@@ -70,12 +67,9 @@ describe('Edge Runtime Compatibility', () => {
       }),
     });
 
-    const request = new NextRequest(
-      new URL('http://localhost:3000/test.md'),
-      {
-        headers: { host: 'localhost:3000' },
-      },
-    );
+    const request = new NextRequest(new URL('http://localhost:3000/test.md'), {
+      headers: { host: 'localhost:3000' },
+    });
 
     const result = await handleMarkdownRequest(request);
     expect(global.fetch).toHaveBeenCalled();
@@ -94,4 +88,3 @@ describe('Edge Runtime Compatibility', () => {
     expect(headers.get('Content-Type')).toBe('text/html');
   });
 });
-
